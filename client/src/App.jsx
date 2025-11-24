@@ -22,6 +22,7 @@ function App() {
   const [error, setError] = useState(null);
   const [djText, setDjText] = useState("");
   const [voice, setVoice] = useState(localStorage.getItem('djVoice') || "en-US-GuyNeural"); // Default Voice
+  const [trackDetails, setTrackDetails] = useState(null);
 
   const AVAILABLE_VOICES = [
     { name: "Guy (US Male)", id: "en-US-GuyNeural" },
@@ -31,6 +32,10 @@ function App() {
     { name: "Eric (US Male)", id: "en-US-EricNeural" },
     { name: "Michelle (US Female)", id: "en-US-MichelleNeural" },
     { name: "Roger (US Male)", id: "en-US-RogerNeural" },
+    { name: "Nova Turbo (Multilingual)", id: "en-US-NovaTurboMultilingualNeural" },
+    { name: "Davis (US Male)", id: "en-US-DavisNeural" },
+    { name: "Steffan (US Male)", id: "en-US-SteffanNeural" },
+
     { name: "Sonia (UK Female)", id: "en-GB-SoniaNeural" },
     { name: "Ryan (UK Male)", id: "en-GB-RyanNeural" },
     { name: "Natasha (AU Female)", id: "en-AU-NatashaNeural" },
@@ -174,6 +179,26 @@ function App() {
     previousTrackId.current = current_track.id;
   }, [current_track, autoDj]);
 
+  // Fetch Extended Track Details
+  useEffect(() => {
+    if (!token || !current_track || !current_track.id) return;
+
+    const fetchTrackDetails = async () => {
+      try {
+        const response = await axios.get(`https://api.spotify.com/v1/tracks/${current_track.id}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        setTrackDetails(response.data);
+      } catch (err) {
+        console.error("Error fetching track details:", err);
+      }
+    };
+
+    fetchTrackDetails();
+  }, [current_track.id, token]);
+
   // Voice Loading
   const [voices, setVoices] = useState([]);
 
@@ -273,62 +298,82 @@ function App() {
         <h1>SpotDJ Console</h1>
         <p className="status">{status}</p>
 
-        <div className="player-container">
-          <img src={current_track.album.images[0]?.url} className="album-art" alt="" />
-          <div className="track-info">
-            <h2>{current_track.name}</h2>
-            <h3>{current_track.artists[0]?.name}</h3>
+        <div className="main-content">
+          <div className="track-details-container">
+            <h3>Track Details</h3>
+            {trackDetails ? (
+              <div className="track-details-list">
+                <p><strong>Artist:</strong> {trackDetails.artists.map(a => a.name).join(', ')}</p>
+                <p><strong>Song:</strong> {trackDetails.name}</p>
+                <p><strong>Album:</strong> {trackDetails.album.name}</p>
+                <p><strong>Release Date:</strong> {trackDetails.album.release_date}</p>
+                {trackDetails.popularity && <p><strong>Popularity:</strong> {trackDetails.popularity}%</p>}
+              </div>
+            ) : (
+              <p>Loading details...</p>
+            )}
           </div>
 
-          <div className="dj-text-box">
-            <p><strong>DJ Says:</strong> {djText || "Waiting for the DJ..."}</p>
+          <div className="player-container">
+            <img src={current_track.album.images[0]?.url} className="album-art" alt="" />
+            <div className="track-info">
+              <h2>{current_track.name}</h2>
+              <h3>{current_track.artists[0]?.name}</h3>
+            </div>
+
+            <div className="dj-text-box">
+              <p><strong>DJ Says:</strong> {djText || "Waiting for the DJ..."}</p>
+            </div>
+
+            <div className="controls">
+              <div className="auto-dj-toggle">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autoDj}
+                    onChange={(e) => setAutoDj(e.target.checked)}
+                  />
+                  Auto-DJ Mode
+                </label>
+              </div>
+
+              <div className="voice-selector" style={{ marginBottom: '15px' }}>
+                <label style={{ marginRight: '10px', fontWeight: 'bold' }}>DJ Voice:</label>
+                <select
+                  value={voice}
+                  onChange={(e) => {
+                    setVoice(e.target.value);
+                    localStorage.setItem('djVoice', e.target.value);
+                  }}
+                  style={{ padding: '5px', borderRadius: '5px', maxWidth: '100%' }}
+                >
+                  {AVAILABLE_VOICES.map(v => (
+                    <option key={v.id} value={v.id}>{v.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <button className="btn-dj" onClick={handleDJPlay} disabled={djMode || !is_active}>
+                {djMode ? "DJ Active..." : "Play with DJ Intro"}
+              </button>
+
+              <button className="btn-control" onClick={() => player.togglePlay()}>
+                {is_paused ? "PLAY" : "PAUSE"}
+              </button>
+
+              <button className="btn-control" onClick={() => player.previousTrack()}>
+                &lt;&lt;
+              </button>
+
+              <button className="btn-control" onClick={() => player.nextTrack()}>
+                &gt;&gt;
+              </button>
+            </div>
           </div>
 
-          <div className="controls">
-            <div className="auto-dj-toggle">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={autoDj}
-                  onChange={(e) => setAutoDj(e.target.checked)}
-                />
-                Auto-DJ Mode
-              </label>
-            </div>
-
-            <div className="voice-selector" style={{ marginBottom: '15px' }}>
-              <label style={{ marginRight: '10px', fontWeight: 'bold' }}>DJ Voice:</label>
-              <select
-                value={voice}
-                onChange={(e) => {
-                  setVoice(e.target.value);
-                  localStorage.setItem('djVoice', e.target.value);
-                }}
-                style={{ padding: '5px', borderRadius: '5px' }}
-              >
-                {AVAILABLE_VOICES.map(v => (
-                  <option key={v.id} value={v.id}>{v.name}</option>
-                ))}
-              </select>
-            </div>
-
-
-
-            <button className="btn-dj" onClick={handleDJPlay} disabled={djMode || !is_active}>
-              {djMode ? "DJ Active..." : "Play with DJ Intro"}
-            </button>
-
-            <button className="btn-control" onClick={() => player.togglePlay()}>
-              {is_paused ? "PLAY" : "PAUSE"}
-            </button>
-
-            <button className="btn-control" onClick={() => player.previousTrack()}>
-              &lt;&lt;
-            </button>
-
-            <button className="btn-control" onClick={() => player.nextTrack()}>
-              &gt;&gt;
-            </button>
+          <div className="metadata-container">
+            <h3>Raw Metadata</h3>
+            <pre>{JSON.stringify(current_track, null, 2)}</pre>
           </div>
         </div>
       </header>

@@ -98,3 +98,32 @@
   color: #e1e1e1;
   border-left: 4px solid #1db954;
 }
+
+.main-content {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.metadata-container {
+  background: #282828;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+  margin-top: 20px;
+  text-align: left;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.metadata-container pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 0.8rem;
+  color: #e1e1e1;
+  background: #1a1a1a;
+  padding: 10px;
+  border-radius: 5px;
+}

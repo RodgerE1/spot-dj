@@ -1,42 +1,122 @@
 #root {
-  max-width: 1280px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.main-content {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  margin-top: 20px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.track-details-container,
+.metadata-container {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 300px;
+  max-height: 80vh;
+  overflow-y: auto;
+  text-align: left;
 }
 
-.card {
-  padding: 2em;
+.track-details-container img {
+  width: 100%;
+  margin-bottom: 10px;
+  border-radius: 5px;
 }
 
-.read-the-docs {
-  color: #888;
+.player-container {
+  flex: 2;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 30px;
+  border-radius: 15px;
+  max-width: 600px;
+}
+
+.album-art {
+  width: 300px;
+  height: 300px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.btn-spotify {
+  background-color: #1DB954;
+  color: white;
+  padding: 15px 30px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+  margin-top: 20px;
+  display: inline-block;
+}
+
+.controls {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-dj,
+.btn-control {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.1s;
+}
+
+.btn-dj {
+  background-color: #1DB954;
+  color: white;
+  font-size: 1.2rem;
+  width: 100%;
+}
+
+.btn-control {
+  background-color: #ffffff;
+  color: #000;
+  margin: 5px;
+}
+
+.btn-dj:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
+
+.dj-text-box {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  margin: 20px 0;
+  min-height: 60px;
+  font-style: italic;
+}
+
+pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }

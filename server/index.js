@@ -101,8 +101,17 @@ app.post('/api/speak', async (req, res) => {
       fs.unlinkSync(outputFile);
     }
 
+    // Sanitize text to remove problematic characters
+    const sanitizedText = text
+      .replace(/[\u2018\u2019]/g, "'") // Replace smart quotes
+      .replace(/[\u201C\u201D]/g, '"') // Replace smart double quotes
+      .replace(/\u2026/g, "...")       // Replace ellipsis
+      .replace(/[^\x00-\x7F]/g, "");   // Remove non-ASCII characters as a fallback
+
+    console.log(`Sanitized text: ${sanitizedText}`);
+
     // Use spawn to avoid shell escaping issues
-    const args = ['--voice', voice, '--text', text, '--write-media', outputFile];
+    const args = ['--voice', voice, '--text', sanitizedText, '--write-media', outputFile];
     const ttsProcess = spawn('edge-tts', args);
 
     let stderrData = '';
@@ -113,8 +122,9 @@ app.post('/api/speak', async (req, res) => {
 
     ttsProcess.on('close', (code) => {
       if (code !== 0) {
-        console.error(`edge-tts exited with code ${code}`);
-        console.error(`stderr: ${stderrData}`);
+        const msg = `edge-tts exited with code ${code}\nstderr: ${stderrData}\n`;
+        console.error(msg);
+        fs.appendFileSync('server_error.log', msg);
         return res.status(500).json({ error: 'Failed to generate speech', details: stderrData });
       }
 
@@ -135,7 +145,9 @@ app.post('/api/speak', async (req, res) => {
     });
 
     ttsProcess.on('error', (err) => {
-      console.error('Failed to start edge-tts process:', err);
+      const msg = `Failed to start edge-tts process: ${err.message}\n`;
+      console.error(msg);
+      fs.appendFileSync('server_error.log', msg);
       res.status(500).json({ error: 'Failed to start TTS process' });
     });
 

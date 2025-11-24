@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 8888,
+    strictPort: true,
     host: '127.0.0.1',
   },
 })
